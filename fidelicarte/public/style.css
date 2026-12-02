@@ -1,0 +1,93 @@
+/* FidéliCarte V1 — une seule feuille de style pour toutes les pages (pensée d'abord pour le téléphone). */
+:root {
+  --marque: #5b21b6;            /* remplacée par la couleur du commerce (commerce.json) */
+  --encre: #17141f;
+  --doux: #625d70;
+  --fond: #f6f4fb;
+  --carte: #ffffff;
+  --trait: #e4dff0;
+  --or: #f59e0b;
+  --vert: #15803d;
+  --rouge: #b91c1c;
+  --rayon: 18px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--fond); color: var(--encre); line-height: 1.5; min-height: 100dvh; }
+.page { max-width: 480px; margin: 0 auto; padding: 20px 18px 48px; }
+.entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.logo { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; color: var(--encre); text-decoration: none; }
+.logo span { color: var(--marque); }
+.badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #fff7e6; color: #92400e; border: 1px solid #f7d9a0; white-space: nowrap; }
+.badge.reel { background: #ecfdf3; color: var(--vert); border-color: #b7e4c7; }
+h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; }
+h2 { font-size: 19px; margin: 0 0 6px; letter-spacing: -0.01em; }
+p { margin: 0 0 12px; }
+.sous { color: var(--doux); font-size: 16px; margin-bottom: 20px; }
+.petit { font-size: 13px; color: var(--doux); }
+.bloc { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 18px; margin-bottom: 14px; }
+label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+input[type=text], input[type=password], input[type=tel], textarea { width: 100%; font: inherit; font-size: 17px; padding: 14px; border: 1.5px solid var(--trait); border-radius: 12px; background: #fff; color: var(--encre); }
+input:focus, textarea:focus { outline: 3px solid color-mix(in srgb, var(--marque) 28%, transparent); border-color: var(--marque); }
+textarea { min-height: 110px; resize: vertical; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; font: inherit; font-weight: 800; font-size: 17px; padding: 15px 18px; border-radius: 14px; border: 0; background: var(--marque); color: #fff; cursor: pointer; text-decoration: none; min-height: 54px; transition: transform .08s ease, opacity .15s ease; }
+.btn:active { transform: scale(.985); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.clair { background: #fff; color: var(--marque); border: 1.5px solid var(--marque); }
+.btn.sombre { background: #111; }
+.btn.or { background: var(--or); color: #241400; }
+.btn.geant { font-size: 22px; min-height: 76px; }
+.btn + .btn, .btn + .petit, .pile > * + * { margin-top: 10px; }
+.erreur { background: #fef2f2; color: var(--rouge); border: 1px solid #f5c2c2; border-radius: 12px; padding: 12px 14px; font-size: 15px; margin: 12px 0; }
+.info { background: #f3effc; color: #3b2a78; border: 1px solid #ddd2f7; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin: 12px 0; }
+.succes { background: #ecfdf3; color: #14532d; border: 1px solid #b7e4c7; border-radius: 12px; padding: 12px 14px; font-size: 15px; margin: 12px 0; }
+[hidden] { display: none !important; }
+
+/* ----- la carte de fidélité ----- */
+.fidelite { background: linear-gradient(150deg, var(--marque), color-mix(in srgb, var(--marque) 62%, #000)); color: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 14px 28px -16px rgba(18, 12, 32, .5); margin-bottom: 14px; }
+.fidelite .haut { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.fidelite .commerce { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+.fidelite .prenom { font-size: 14px; opacity: .85; }
+.fidelite .compte { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 12px 0 2px; font-variant-numeric: tabular-nums; }
+.fidelite .compte small { font-size: 16px; font-weight: 600; opacity: .8; }
+.tampons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin: 14px 0 12px; }
+.tampon { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255,255,255,.45); display: grid; place-items: center; }
+.tampon.plein { border: 0; background: #fff; color: var(--marque); }
+.tampon.neuf { animation: pose .35s cubic-bezier(.2,1.4,.4,1); }
+@media (prefers-reduced-motion: reduce) { .tampon.neuf { animation: none; } .btn { transition: none; } }
+.tampon svg { width: 52%; height: 52%; }
+@keyframes pose { from { transform: scale(.4) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.fidelite .lot { font-size: 14px; background: rgba(255,255,255,.14); border-radius: 10px; padding: 8px 12px; }
+.fidelite.pleine .lot { background: var(--or); color: #241400; font-weight: 800; }
+.qr { background: #fff; border-radius: 16px; padding: 14px; display: grid; place-items: center; }
+.qr svg { width: 100%; max-width: 230px; height: auto; display: block; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: .18em; font-weight: 700; text-align: center; margin-top: 8px; }
+.message { border-left: 4px solid var(--marque); padding: 6px 0 6px 12px; margin: 10px 0; }
+.message b { display: block; }
+
+/* ----- espace commerçant ----- */
+.onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #ebe6f6; padding: 5px; border-radius: 14px; margin-bottom: 14px; }
+.onglets button { font: inherit; font-weight: 700; padding: 11px; border: 0; border-radius: 10px; background: transparent; color: var(--doux); cursor: pointer; }
+.onglets button.actif { background: #fff; color: var(--encre); box-shadow: 0 1px 4px rgba(20,10,60,.12); }
+.camera { position: relative; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 1; margin-bottom: 12px; }
+.camera video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.camera .viseur { position: absolute; inset: 16%; border: 3px solid rgba(255,255,255,.9); border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
+.ligne { display: flex; gap: 8px; }
+.ligne input { flex: 1; text-transform: uppercase; letter-spacing: .12em; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ligne .btn { width: auto; padding: 0 18px; }
+.compteur { text-align: right; font-size: 12.5px; color: var(--doux); margin-top: 4px; }
+
+/* ----- accueil ----- */
+.choix { display: block; text-decoration: none; color: inherit; background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 18px; margin-bottom: 12px; }
+.choix b { display: block; font-size: 18px; }
+.choix span { color: var(--doux); font-size: 14.5px; }
+.choix:active { background: #faf8ff; }
+
+/* ----- affiche à imprimer ----- */
+.affiche { background: #fff; border-radius: 24px; border: 1px solid var(--trait); padding: 34px 26px; text-align: center; }
+.affiche .marque { color: var(--marque); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; }
+.affiche h1 { font-size: 34px; margin: 10px 0 6px; }
+.affiche .lot { display: inline-block; background: var(--marque); color: #fff; font-weight: 800; padding: 8px 16px; border-radius: 99px; margin: 8px 0 20px; }
+.affiche .qr svg { max-width: 300px; }
+.affiche ol { text-align: left; max-width: 300px; margin: 18px auto 0; padding-left: 22px; color: var(--doux); }
+@media print { body { background: #fff; } .sans-impression { display: none !important; } .page { max-width: none; padding: 0; } .affiche { border: 0; } }

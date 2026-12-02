@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FidéliCarte</title>
+<meta name="theme-color" content="#5b21b6">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+  <div class="entete"><a class="logo" href="/">Fidéli<span>Carte</span></a><span class="badge" id="badge">…</span></div>
+  <h1 data-commerce>…</h1>
+  <p class="sous" id="accroche">La carte de fidélité qui vit dans le téléphone de vos clients.</p>
+
+  <a class="choix" href="/rejoindre"><b>Je suis client</b><span>Obtenir ma carte de fidélité en 10 secondes</span></a>
+  <a class="choix" href="/commercant"><b>Je suis le commerçant</b><span>Tamponner une carte, écrire à mes clients</span></a>
+  <a class="choix" href="/affiche"><b>Affiche à imprimer</b><span>Le QR code à poser sur le comptoir</span></a>
+
+  <div class="info" id="demo" hidden>Mode démo : aucune vraie carte Google n’est créée. Tout fonctionne en local pour s’entraîner. Code commerçant : <b>1234</b>.</div>
+</main>
+<script src="/commun.js"></script>
+<script>
+chargerConfig().then((cfg) => {
+  $('#accroche').textContent = `${cfg.commerce.tamponsRequis} tampons = ${cfg.commerce.recompense}. La carte vit dans le téléphone de vos clients.`;
+  $('#demo').hidden = !cfg.modeDemo;
+}).catch(() => {});
+</script>
+</body>
+</html>

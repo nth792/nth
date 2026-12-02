@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma carte de fidélité</title>
+<meta name="theme-color" content="#5b21b6">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+  <div class="entete"><a class="logo" href="/">Fidéli<span>Carte</span></a><span class="badge" id="badge">…</span></div>
+
+  <!-- Étape 1 : le prénom -->
+  <section id="etape-prenom">
+    <h1>Votre carte <span data-commerce>…</span></h1>
+    <p class="sous" id="promesse">…</p>
+    <form id="form" class="bloc" novalidate>
+      <label for="prenom">Votre prénom</label>
+      <input id="prenom" type="text" autocomplete="given-name" maxlength="20" placeholder="Ex. Léa" required>
+      <div class="erreur" id="erreur" hidden role="alert"></div>
+      <button class="btn" id="creer" type="submit" style="margin-top:12px">Créer ma carte</button>
+      <p class="petit" style="margin:10px 0 0">Seul votre prénom est demandé. Il sert à afficher votre carte, rien d’autre.</p>
+    </form>
+  </section>
+
+  <!-- Étape 2 : la carte est prête -->
+  <section id="etape-carte" hidden>
+    <h1>C’est prêt, <span id="salut"></span>.</h1>
+    <p class="sous">Présentez cette carte à chaque passage.</p>
+    <div id="carte"></div>
+    <div class="pile">
+      <a class="btn sombre" id="wallet" hidden rel="noopener">Ajouter à Google Wallet</a>
+      <a class="btn clair" id="voir">Voir ma carte et mon QR code</a>
+    </div>
+    <div class="info" id="note-iphone" hidden>Sur iPhone, gardez cette carte dans votre navigateur : ouvrez-la, puis « Partager » et « Sur l’écran d’accueil ». La version Apple Wallet arrive plus tard.</div>
+    <div class="info" id="note-demo" hidden>Mode démo : la carte s’affiche dans le navigateur. Avec le compte Google branché, ce bouton l’ajoutera dans Google Wallet.</div>
+  </section>
+</main>
+<script src="/commun.js"></script>
+<script>
+let cfg;
+function montrerCarte(carte) {
+  $('#etape-prenom').hidden = true; $('#etape-carte').hidden = false;
+  $('#salut').textContent = carte.prenom;
+  dessinerCarte($('#carte'), cfg, carte);
+  $('#voir').href = '/carte?c=' + carte.code;
+  if (carte.lienWallet) { const w = $('#wallet'); w.href = carte.lienWallet; w.hidden = false; }
+  $('#note-iphone').hidden = !(estIphone() && carte.lienWallet);
+  $('#note-demo').hidden = !cfg.modeDemo;
+}
+chargerConfig().then(async (c) => {
+  cfg = c;
+  $('#promesse').textContent = `${c.commerce.tamponsRequis} tampons = ${c.commerce.recompense}. Sans application à installer.`;
+  // Déjà inscrit sur ce téléphone ? On réaffiche la carte au lieu d'en créer une deuxième.
+  let connu = null; try { connu = localStorage.getItem('fidelicarte.code'); } catch (e) {}
+  if (connu) { try { montrerCarte(await api('POST', '/api/carte', { code: connu })); } catch (e) { try { localStorage.removeItem('fidelicarte.code'); } catch (e2) {} } }
+}).catch((e) => afficherErreur($('#erreur'), e));
+
+$('#form').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); $('#erreur').hidden = true;
+  const btn = $('#creer'); btn.disabled = true; btn.textContent = 'Création…';
+  try {
+    const carte = await api('POST', '/api/rejoindre', { prenom: $('#prenom').value });
+    try { localStorage.setItem('fidelicarte.code', carte.code); } catch (e) {}
+    montrerCarte(carte);
+  } catch (e) { afficherErreur($('#erreur'), e); }
+  finally { btn.disabled = false; btn.textContent = 'Créer ma carte'; }
+});
+</script>
+</body>
+</html>

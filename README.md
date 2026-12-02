@@ -1,4 +1,20 @@
-# Skills Claude en français
+# nth — outils open source
+
+Deux choses dans ce dépôt : **FidéliCarte**, une carte de fidélité Google Wallet pour petits commerces, et une collection de **skills Claude en français**.
+
+## FidéliCarte
+
+[fidelicarte/](fidelicarte) : une application Node.js (sans dépendance npm) qui permet à un commerce de proximité de proposer une carte de fidélité à tampons directement dans Google Wallet, sans application à installer pour le client. Le client scanne un QR code sur l'affiche du comptoir, ajoute la carte à son téléphone ; le commerçant tamponne depuis une page protégée par code. Déploiement sur Netlify (fonctions serverless), mode démo sans compte Google, 20 tests automatiques (`npm test`).
+
+```bash
+cd fidelicarte
+npm start          # mode démo sur http://localhost:3000 (code commerçant : 1234)
+npm test
+```
+
+Configuration : copier `.env.example` en `.env` (voir `LISEZ-MOI.txt`). Ne jamais publier `.env` ni la clé Google.
+
+## Skills Claude en français
 
 Une collection de **skills pour Claude** (Claude Code et claude.ai), écrits en français, que j'utilise au quotidien pour mes projets d'étudiant-entrepreneur. Chaque skill est un dossier avec un `SKILL.md` : des instructions que Claude charge quand la tâche s'y prête.
 
@@ -35,4 +51,4 @@ Les issues et pull requests sont les bienvenues : corrections, nouveaux outils g
 
 ## Licence
 
-MIT. Les outils tiers cités (rea-video, Craft Anything, Poki, etc.) gardent leur propre licence.
+MIT. Les bibliothèques incluses dans `fidelicarte/public/vendor/` (jsQR, Apache 2.0 ; QR Code Generator de Kazuhiko Arase, MIT) et les outils tiers cités (rea-video, Craft Anything, Poki, etc.) gardent leur propre licence.

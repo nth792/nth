@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espace commerçant — FidéliCarte</title>
+<meta name="theme-color" content="#5b21b6">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+  <div class="entete"><a class="logo" href="/">Fidéli<span>Carte</span></a><span class="badge" id="badge">…</span></div>
+
+  <!-- Connexion par code -->
+  <section id="vue-pin" hidden>
+    <h1>Espace commerçant</h1>
+    <p class="sous" data-commerce>…</p>
+    <form id="form-pin" class="bloc" novalidate>
+      <label for="pin">Code du commerce</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••">
+      <div class="erreur" id="erreur-pin" hidden role="alert"></div>
+      <button class="btn" type="submit" style="margin-top:12px">Entrer</button>
+      <p class="petit" id="aide-demo" hidden style="margin:10px 0 0">Mode démo : le code est 1234.</p>
+    </form>
+  </section>
+
+  <!-- Espace de travail -->
+  <section id="vue-travail" hidden>
+    <div class="onglets" role="tablist">
+      <button id="onglet-tampon" class="actif" role="tab" aria-selected="true">Tamponner</button>
+      <button id="onglet-message" role="tab" aria-selected="false">Message</button>
+    </div>
+
+    <!-- Onglet 1 : tamponner -->
+    <div id="panneau-tampon">
+      <div id="recherche">
+        <div class="camera" id="camera" hidden><video id="video" playsinline muted></video><div class="viseur"></div></div>
+        <button class="btn geant" id="scanner">Scanner une carte</button>
+        <button class="btn clair" id="arreter" hidden>Arrêter la caméra</button>
+        <div class="erreur" id="erreur-scan" hidden role="alert"></div>
+        <form id="form-code" class="bloc" style="margin-top:14px" novalidate>
+          <label for="code">Ou tapez le code écrit sous le QR</label>
+          <div class="ligne"><input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345"><button class="btn" type="submit">OK</button></div>
+        </form>
+      </div>
+
+      <div id="client" hidden>
+        <div id="carte"></div>
+        <div class="succes" id="retour" hidden role="status"></div>
+        <div class="erreur" id="erreur-client" hidden role="alert"></div>
+        <div class="pile">
+          <button class="btn geant" id="plus-un">+ 1 tampon</button>
+          <button class="btn geant or" id="recompense" hidden>Récompense remise</button>
+          <button class="btn clair" id="suivant">Client suivant</button>
+        </div>
+        <p class="petit" id="cadeaux" style="margin-top:12px"></p>
+      </div>
+    </div>
+
+    <!-- Onglet 2 : message à tous -->
+    <div id="panneau-message" hidden>
+      <form id="form-message" class="bloc" novalidate>
+        <h2>Écrire à tous vos clients</h2>
+        <p class="petit" id="destinataires">…</p>
+        <label for="titre">Titre</label>
+        <input id="titre" type="text" maxlength="60" placeholder="Ex. Ce midi">
+        <label for="texte" style="margin-top:12px">Message</label>
+        <textarea id="texte" maxlength="300" placeholder="Ex. Menu du jour à 9 € jusqu’à 14 h"></textarea>
+        <div class="compteur"><span id="compte">0</span> / 300</div>
+        <div class="erreur" id="erreur-message" hidden role="alert"></div>
+        <div class="succes" id="bilan" hidden role="status"></div>
+        <button class="btn" type="submit" id="envoyer" style="margin-top:8px">Envoyer</button>
+        <p class="petit" style="margin:10px 0 0">Le message arrive sur l’écran verrouillé des clients qui ont la carte dans Google Wallet. Google limite à 3 notifications par carte et par 24 heures : au-delà, le message s’ajoute à la carte sans faire vibrer.</p>
+      </form>
+      <button class="btn clair" id="deconnexion">Se déconnecter</button>
+    </div>
+  </section>
+</main>
+<script src="/vendor/jsQR.js"></script>
+<script src="/commun.js"></script>
+<script>
+let cfg, jeton = null, courant = null, flux = null, boucle = null;
+try { jeton = sessionStorage.getItem('fidelicarte.session'); } catch (e) {}
+const montrer = (vue) => { $('#vue-pin').hidden = vue !== 'pin'; $('#vue-travail').hidden = vue !== 'travail'; };
+function sessionPerdue(e) { if (e.status === 401) { jeton = null; try { sessionStorage.removeItem('fidelicarte.session'); } catch (x) {} arreterCamera(); montrer('pin'); return true; } return false; }
+
+// ----- connexion -----
+$('#form-pin').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); $('#erreur-pin').hidden = true;
+  try { jeton = (await api('POST', '/api/commercant/connexion', { pin: $('#pin').value })).jeton; try { sessionStorage.setItem('fidelicarte.session', jeton); } catch (e) {} $('#pin').value = ''; montrer('travail'); }
+  catch (e) { afficherErreur($('#erreur-pin'), e); }
+});
+$('#deconnexion').addEventListener('click', () => { jeton = null; try { sessionStorage.removeItem('fidelicarte.session'); } catch (e) {} arreterCamera(); montrer('pin'); });
+
+// ----- onglets -----
+function onglet(nom) {
+  const t = nom === 'tampon'; $('#panneau-tampon').hidden = !t; $('#panneau-message').hidden = t;
+  $('#onglet-tampon').classList.toggle('actif', t); $('#onglet-message').classList.toggle('actif', !t);
+  $('#onglet-tampon').setAttribute('aria-selected', t); $('#onglet-message').setAttribute('aria-selected', !t);
+  if (!t) { arreterCamera(); chargerDestinataires(); }
+}
+$('#onglet-tampon').addEventListener('click', () => onglet('tampon'));
+$('#onglet-message').addEventListener('click', () => onglet('message'));
+
+// ----- scanner -----
+// POURQUOI jsQR : la lecture de QR intégrée aux navigateurs n'existe pas sur iPhone.
+// On lit donc l'image de la caméra nous-mêmes, plusieurs fois par seconde.
+async function demarrerCamera() {
+  $('#erreur-scan').hidden = true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return afficherErreur($('#erreur-scan'), new Error('La caméra n’est pas disponible ici. Tapez le code sous le QR. (La caméra exige une adresse en https.)'));
+  try { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }); }
+  catch (e) { return afficherErreur($('#erreur-scan'), new Error('Accès à la caméra refusé. Autorisez la caméra pour ce site, ou tapez le code sous le QR.')); }
+  const video = $('#video'); video.srcObject = flux; await video.play().catch(() => {});
+  $('#camera').hidden = false; $('#scanner').hidden = true; $('#arreter').hidden = false;
+  const toile = document.createElement('canvas'), ctx = toile.getContext('2d', { willReadFrequently: true });
+  let occupe = false;
+  boucle = setInterval(async () => {
+    if (occupe || !video.videoWidth) return;
+    const cote = Math.min(video.videoWidth, video.videoHeight, 720); toile.width = toile.height = cote;
+    ctx.drawImage(video, (video.videoWidth - cote) / 2, (video.videoHeight - cote) / 2, cote, cote, 0, 0, cote, cote);
+    const lu = jsQR(ctx.getImageData(0, 0, cote, cote).data, cote, cote, { inversionAttempts: 'dontInvert' });
+    if (lu && lu.data) { occupe = true; const trouve = await ouvrirClient(lu.data, $('#erreur-scan')); occupe = false; if (trouve) arreterCamera(); }
+  }, 180);
+}
+function arreterCamera() {
+  if (boucle) { clearInterval(boucle); boucle = null; }
+  if (flux) { flux.getTracks().forEach((p) => p.stop()); flux = null; }
+  $('#camera').hidden = true; $('#scanner').hidden = false; $('#arreter').hidden = true;
+}
+$('#scanner').addEventListener('click', demarrerCamera);
+$('#arreter').addEventListener('click', arreterCamera);
+$('#form-code').addEventListener('submit', async (ev) => { ev.preventDefault(); if (await ouvrirClient($('#code').value, $('#erreur-scan'))) { arreterCamera(); $('#code').value = ''; } });
+
+// ----- fiche client -----
+function afficherClient(carte, retour) {
+  courant = carte; dessinerCarte($('#carte'), cfg, carte);
+  $('#plus-un').hidden = carte.pleine; $('#recompense').hidden = !carte.pleine;
+  $('#cadeaux').textContent = carte.cadeaux ? `Récompenses déjà remises à ${carte.prenom} : ${carte.cadeaux}` : '';
+  $('#retour').hidden = !retour; if (retour) $('#retour').textContent = retour;
+  $('#erreur-client').hidden = true; $('#recherche').hidden = true; $('#client').hidden = false;
+}
+async function ouvrirClient(code, zoneErreur) {
+  zoneErreur.hidden = true;
+  try { afficherClient(await api('POST', '/api/commercant/client', { code }, jeton)); return true; }
+  catch (e) { if (!sessionPerdue(e)) afficherErreur(zoneErreur, e); return false; }
+}
+async function action(chemin, bouton, messageRetour) {
+  if (!courant) return; bouton.disabled = true; $('#erreur-client').hidden = true;
+  try { const carte = await api('POST', chemin, { code: courant.code }, jeton); afficherClient(carte, messageRetour(carte)); if (navigator.vibrate) navigator.vibrate(60); }
+  catch (e) { if (!sessionPerdue(e)) afficherErreur($('#erreur-client'), e); }
+  finally { bouton.disabled = false; }
+}
+$('#plus-un').addEventListener('click', () => action('/api/commercant/tampon', $('#plus-un'), (c) => c.pleine ? `Carte complète : ${c.prenom} a droit à ${cfg.commerce.recompense}.` : `Tampon ajouté : ${c.tampons} sur ${c.requis}.`));
+$('#recompense').addEventListener('click', () => action('/api/commercant/recompense', $('#recompense'), (c) => `Récompense remise. La carte de ${c.prenom} repart à zéro.`));
+$('#suivant').addEventListener('click', () => { courant = null; $('#client').hidden = true; $('#recherche').hidden = false; });
+
+// ----- message -----
+async function chargerDestinataires() {
+  try { const n = await api('GET', '/api/commercant/clients', null, jeton); $('#destinataires').textContent = cfg.modeDemo ? `${n.cartes} carte(s) créée(s).` : `${n.cartes} carte(s) créée(s), dont ${n.dansUnTelephone} dans un téléphone.`; }
+  catch (e) { if (!sessionPerdue(e)) $('#destinataires').textContent = ''; }
+}
+$('#texte').addEventListener('input', () => { $('#compte').textContent = $('#texte').value.length; });
+$('#form-message').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); $('#erreur-message').hidden = true; $('#bilan').hidden = true;
+  const btn = $('#envoyer'); btn.disabled = true; btn.textContent = 'Envoi…';
+  try {
+    const b = await api('POST', '/api/commercant/message', { titre: $('#titre').value, texte: $('#texte').value }, jeton);
+    let phrase = `Message envoyé à ${b.total} carte(s) : ${b.notifies} avec notification`;
+    if (b.sansNotification) phrase += `, ${b.sansNotification} sans notification (limite Google atteinte)`;
+    if (b.echecs) phrase += `, ${b.echecs} en échec`;
+    $('#bilan').textContent = phrase + '.'; $('#bilan').hidden = false; $('#texte').value = ''; $('#titre').value = ''; $('#compte').textContent = '0';
+  } catch (e) { if (!sessionPerdue(e)) afficherErreur($('#erreur-message'), e); }
+  finally { btn.disabled = false; btn.textContent = 'Envoyer'; }
+});
+
+chargerConfig().then((c) => { cfg = c; $('#aide-demo').hidden = !c.modeDemo; montrer(jeton ? 'travail' : 'pin'); }).catch((e) => { montrer('pin'); afficherErreur($('#erreur-pin'), e); });
+</script>
+</body>
+</html>

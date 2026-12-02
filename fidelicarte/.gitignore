@@ -1,0 +1,6 @@
+.env
+cle-google.json
+*.json.key
+.donnees-demo/
+node_modules/
+.netlify/

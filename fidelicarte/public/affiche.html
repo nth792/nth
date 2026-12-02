@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiche comptoir — FidéliCarte</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+  <div class="entete sans-impression"><a class="logo" href="/">Fidéli<span>Carte</span></a><span class="badge" id="badge">…</span></div>
+  <div class="info sans-impression" id="alerte-local" hidden>Ce QR code pointe vers <b>localhost</b> : il ne marche que sur ce PC. Imprimez l’affiche depuis le site en ligne, pas depuis ici.</div>
+  <div class="affiche">
+    <div class="marque" data-commerce>…</div>
+    <h1>Votre carte de fidélité, dans votre téléphone</h1>
+    <div class="lot" id="lot">…</div>
+    <div class="qr" id="qr"></div>
+    <ol>
+      <li>Scannez ce QR code avec l’appareil photo.</li>
+      <li>Entrez votre prénom.</li>
+      <li>Montrez votre carte à chaque passage.</li>
+    </ol>
+    <p class="petit" id="adresse" style="margin-top:16px;word-break:break-all"></p>
+  </div>
+  <button class="btn sans-impression" style="margin-top:14px" onclick="window.print()">Imprimer l’affiche</button>
+  <p class="petit sans-impression" style="margin-top:10px">Pour une plaque NFC : écrivez la même adresse dans la puce avec l’application NFC Tools, et gardez ce QR code au dos en secours.</p>
+</main>
+<script src="/vendor/qrcode.js"></script>
+<script src="/commun.js"></script>
+<script>
+chargerConfig().then((cfg) => {
+  const adresse = (cfg.urlPublique || location.origin) + '/rejoindre';
+  $('#lot').textContent = `${cfg.commerce.tamponsRequis} tampons = ${cfg.commerce.recompense}`;
+  $('#qr').innerHTML = qrSvg(adresse);
+  $('#adresse').textContent = adresse;
+  $('#alerte-local').hidden = !/localhost|127\.0\.0\.1/.test(adresse);
+}).catch(() => {});
+</script>
+</body>
+</html>

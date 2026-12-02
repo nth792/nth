@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma carte de fidélité</title>
+<meta name="theme-color" content="#5b21b6">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+  <div class="entete"><a class="logo" href="/">Fidéli<span>Carte</span></a><span class="badge" id="badge">…</span></div>
+  <div class="erreur" id="erreur" hidden role="alert"></div>
+  <section id="contenu" hidden>
+    <div id="carte"></div>
+    <div class="bloc">
+      <h2>À montrer au comptoir</h2>
+      <div class="qr" id="qr"></div>
+      <div class="code" id="code"></div>
+    </div>
+    <a class="btn sombre" id="wallet" hidden rel="noopener">Ajouter à Google Wallet</a>
+    <div class="bloc" id="bloc-messages" hidden>
+      <h2>Messages de <span data-commerce></span></h2>
+      <div id="messages"></div>
+    </div>
+  </section>
+</main>
+<script src="/vendor/qrcode.js"></script>
+<script src="/commun.js"></script>
+<script>
+const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
+let cfg, dernier = '';
+function afficher(carte) {
+  const empreinte = JSON.stringify([carte.tampons, carte.cadeaux, carte.messages]);
+  if (empreinte === dernier) return; dernier = empreinte; // on ne redessine que si quelque chose a changé
+  dessinerCarte($('#carte'), cfg, carte);
+  $('#code').textContent = carte.code;
+  if (!$('#qr').firstChild) $('#qr').innerHTML = qrSvg(carte.code);
+  if (carte.lienWallet && !estIphone()) { $('#wallet').href = carte.lienWallet; $('#wallet').hidden = false; }
+  const zone = $('#messages'); zone.textContent = '';
+  for (const m of carte.messages) { const d = document.createElement('div'); d.className = 'message'; const b = document.createElement('b'); b.textContent = m.titre; const s = document.createElement('span'); s.textContent = m.texte; d.append(b, s); zone.append(d); }
+  $('#bloc-messages').hidden = carte.messages.length === 0;
+  $('#contenu').hidden = false;
+}
+async function rafraichir() { try { afficher(await api('POST', '/api/carte', { code })); $('#erreur').hidden = true; } catch (e) { if (!dernier || e.status === 404) afficherErreur($('#erreur'), e); } }
+chargerConfig().then((c) => {
+  cfg = c;
+  if (!code) return afficherErreur($('#erreur'), new Error('Aucune carte indiquée. Créez la vôtre depuis la page d’accueil.'));
+  rafraichir();
+  // La page se met à jour toute seule : quand le commerçant tamponne, le tampon apparaît ici.
+  setInterval(() => { if (!document.hidden) rafraichir(); }, 4000);
+}).catch((e) => afficherErreur($('#erreur'), e));
+</script>
+</body>
+</html>

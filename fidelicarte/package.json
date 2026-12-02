@@ -1,0 +1,11 @@
+{
+  "name": "fidelicarte-v1",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "FidéliCarte V1 : carte de fidélité Google Wallet pour un commerce",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/test.js"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,11 @@
+{
+  "_aide": "Ce fichier décrit LE commerce de la V1. Change ces lignes, puis lance : node outils/mettre-a-jour-carte.js",
+  "nom": "Commerce Démo",
+  "nomProgramme": "Carte de fidélité",
+  "tamponsRequis": 10,
+  "recompense": "1 menu offert",
+  "couleur": "#5b21b6",
+  "adresse": "Cysoing (59830)",
+  "identifiantCarte": "fidelicarte_demo_v1",
+  "logoUrl": ""
+}

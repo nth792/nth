@@ -1,0 +1,30 @@
+FidéliCarte V1 — carte de fidélité Google Wallet pour un commerce
+==================================================================
+
+Le guide complet est dans : guide-fidelicarte-v1.pdf
+
+DÉMARRER EN 2 MINUTES (mode démo, sans compte Google)
+  1. Installe Node.js (version LTS) depuis https://nodejs.org
+  2. Double-clique sur demarrer.bat
+  3. Le navigateur s'ouvre sur http://localhost:3000   (code commerçant : 1234)
+
+LES FICHIERS
+  commerce.json            le commerce : nom, nombre de tampons, récompense, couleur
+  .env.example             modèle des réglages secrets (à copier en « .env »)
+  demarrer.bat             lance l'application sur ton PC
+  tester.bat               lance les 20 tests automatiques
+  verifier-google.bat      vérifie le branchement Google avant d'essayer sur un téléphone
+  server.js                le serveur local
+  netlify.toml             les réglages pour la mise en ligne sur Netlify
+  netlify/functions/api.js la version en ligne du serveur
+  src/fidelite.js          LE CŒUR : rejoindre, tamponner, récompense, message
+  src/app.js               l'aiguillage des adresses /api/...
+  src/google.js            la connexion à la vraie API Google Wallet
+  src/mock.js              le faux Google du mode démo
+  src/jwt.js               les signatures (lien Wallet, session du commerçant)
+  src/config.js            la lecture des réglages
+  public/                  les pages : accueil, rejoindre, carte, commercant, affiche
+  outils/                  petits programmes d'aide (vérifier Google, mettre à jour la carte, variables Netlify)
+  test/test.js             les tests
+
+NE JAMAIS METTRE EN LIGNE NI ENVOYER : .env  et  cle-google.json
